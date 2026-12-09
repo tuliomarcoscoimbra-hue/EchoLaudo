@@ -25,3 +25,7 @@ Cabeçalho corrigido e scripts com nomes exclusivos por versão para evitar reut
 ## Beta 0.9
 - Linha em branco explícita entre seções do laudo, inclusive na cópia HTML para Word.
 - Arquivos JavaScript versionados para evitar cache antigo.
+
+## Beta 0.10
+- Campos identificados por parâmetro e unidade; prévia progressiva.
+- VEHX e VEHXS substituem VEHCX e VEHCXS.
