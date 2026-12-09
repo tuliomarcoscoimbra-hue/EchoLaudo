@@ -21,3 +21,7 @@ Tabela proporcional, comentários justificados e agrupamento ventricular; OBS em
 
 ## Beta 0.8
 Cabeçalho corrigido e scripts com nomes exclusivos por versão para evitar reutilização de cache.
+
+## Beta 0.9
+- Linha em branco explícita entre seções do laudo, inclusive na cópia HTML para Word.
+- Arquivos JavaScript versionados para evitar cache antigo.
