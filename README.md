@@ -18,3 +18,6 @@ Beta 0.6: corrigido seletor do botão de remoção que interrompia a montagem da
 
 ## Beta 0.7
 Tabela proporcional, comentários justificados e agrupamento ventricular; OBS em parágrafo próprio.
+
+## Beta 0.8
+Cabeçalho corrigido e scripts com nomes exclusivos por versão para evitar reutilização de cache.
