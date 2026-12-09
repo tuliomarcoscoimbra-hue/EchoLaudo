@@ -13,3 +13,5 @@ Sugestões de siglas somente após digitação, com fechamento ao apagar, sair o
 
 ## Beta 0.5
 - Botão de tema com ícones de lua e sol e rótulo acessível.
+
+Beta 0.6: corrigido seletor do botão de remoção que interrompia a montagem das seções.
