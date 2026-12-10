@@ -47,3 +47,7 @@ Cabeçalho corrigido e scripts com nomes exclusivos por versão para evitar reut
 - ECOTE: DVPN, AAEDN, AISTIC, ATA, SIA, PSAPMIN, ECOTESED, ETESI. Revisar sedação e achados antes de exportar.
 
 Beta 0.14: MEDCIA exclusiva do ECOTE, VCI com dois parâmetros, parágrafos separados em DVPN, Trombos e Massas, Septos e Observação.
+
+## Beta 0.15
+
+MEDCIA: medida editável da borda ântero-superior a 45° (mm), totalizando 11 parâmetros.
