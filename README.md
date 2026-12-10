@@ -39,3 +39,9 @@ Cabeçalho corrigido e scripts com nomes exclusivos por versão para evitar reut
 - DVPN na valva pulmonar.
 - Ícone original aprovado (SVG e Apple touch icon).
 - ECOTT permanece a única modalidade nesta versão.
+
+
+## Beta 0.13
+- Seletor ECOTT/ECOTE, título e modelo normal específicos.
+- Troca de modalidade confirma substituição dos comentários e mantém medidas.
+- ECOTE: DVPN, AAEDN, AISTIC, ATA, SIA, PSAPMIN, ECOTESED, ETESI. Revisar sedação e achados antes de exportar.
