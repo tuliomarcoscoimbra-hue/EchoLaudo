@@ -41,7 +41,9 @@ Cabeçalho corrigido e scripts com nomes exclusivos por versão para evitar reut
 - ECOTT permanece a única modalidade nesta versão.
 
 
-## Beta 0.13
+## Beta 0.14
 - Seletor ECOTT/ECOTE, título e modelo normal específicos.
 - Troca de modalidade confirma substituição dos comentários e mantém medidas.
 - ECOTE: DVPN, AAEDN, AISTIC, ATA, SIA, PSAPMIN, ECOTESED, ETESI. Revisar sedação e achados antes de exportar.
+
+Beta 0.14: MEDCIA exclusiva do ECOTE, VCI com dois parâmetros, parágrafos separados em DVPN, Trombos e Massas, Septos e Observação.
