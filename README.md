@@ -33,3 +33,9 @@ Cabeçalho corrigido e scripts com nomes exclusivos por versão para evitar reut
 ## Beta 0.11
 - Correção automática desativada nas siglas; PSAPMIN no laudo normal.
 - SC com duas casas fixas; arredondamento visual dos cálculos e laudo, sem alterar cálculos internos.
+
+## Beta 0.12
+- Observações iniciais opcionais, sem título no laudo; omitidas quando vazias.
+- DVPN na valva pulmonar.
+- Ícone original aprovado (SVG e Apple touch icon).
+- ECOTT permanece a única modalidade nesta versão.
