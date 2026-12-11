@@ -51,3 +51,15 @@ Beta 0.14: MEDCIA exclusiva do ECOTE, VCI com dois parâmetros, parágrafos sepa
 ## Beta 0.15
 
 MEDCIA: medida editável da borda ântero-superior a 45° (mm), totalizando 11 parâmetros.
+
+## Beta 0.16
+Ao/SC e Asc/SC: classificação pela medida exibida com uma casa decimal, limites inclusivos; ambos exclusivos da tabela interna. NV na valva pulmonar. Rótulo Geometria simplificado.
+Arquivos atuais: index.html, app-v016.js, phrases-v016.js, icon.svg, apple-touch-icon.png e README.md.
+
+## Beta 0.17
+Nomenclatura da tabela superior: Raiz da Aorta, Raiz Ao/SC e Ao Asc/SC. Sem alterações nos cálculos ou na tabela final.
+Arquivos atuais: index.html, app-v017.js, phrases-v017.js, icon.svg, apple-touch-icon.png e README.md.
+
+## Beta 0.18
+Removida a sigla OBS das opções e da expansão. A lista completa de frases abre apenas pela lupa; sugestões durante a digitação preservadas.
+Arquivos atuais: index.html, app-v018.js, phrases-v018.js, icon.svg, apple-touch-icon.png e README.md.
