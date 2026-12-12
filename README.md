@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.24
+# EchoLaudo Beta 0.25
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -7,3 +7,5 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Preenchimento padrão: VN + IM0 na mitral e VN + IT0 na tricúspide em todas as modalidades.
 
 - Laudo integral em Arial 10, espaço antes da tabela e cabeçalhos de referência sem quebra.
+
+- Quatro novas siglas de valva aórtica bivalvular: BAVNCCD, BAVNCCE, BAVCDCE e BAVV.
