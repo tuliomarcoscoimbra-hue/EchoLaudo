@@ -2,3 +2,41 @@ const BANKS = {"Septos": {"CIAOP": "Septo atrial apresenta descontinuidade na re
 
 BANKS["Estresse descrição"]={"CEB": "Utilizado contraste ecocardiográfico à base de microbolhas para a melhor delimitação dos bordos do endocárdio.", "CEBPM": "Utilizado contraste ecocardiográfico à base de microbolhas para a melhor delimitação dos bordos do endocárdio e para a avaliação da perfusão miocárdica.", "CEPM": "Utilizado contraste ecocardiográfico à base de microbolhas para avaliação da perfusão miocárdica.", "D": "Com a infusão de dobutamina <x> mcg/kg/min a frequência cardíaca atingida foi de <x> bpm (<x>% da máxima predita para a idade).", "DAM": "Com a infusão de dobutamina <x> mcg/kg/min e atropina <x> mg a frequência cardíaca atingida foi de <x> bpm (<x>% da máxima predita para a idade). Administrou-se metoprolol <x> mg IV na recuperação. Monitoração da frequência cardíaca, pressão arterial e traçado eletrocardiográfico durante todo o exame.", "DAE": "Com a infusão de dobutamina <x> mcg/kg/min e atropina <x> mg a frequência cardíaca atingida foi de <x> bpm (<x>% da máxima predita para a idade). Administrou-se esmolol <x> mg IV na recuperação. Monitoração da frequência cardíaca, pressão arterial e traçado eletrocardiográfico durante todo o exame.", "INT": "Exame interrompido por <x>.", "RH": "Observada resposta hiperdinâmica dos 17 segmentos do ventrículo esquerdo durante o pico do estresse cardíaco, sem anormalidades segmentares da mobilidade.", "RHN": "Observada resposta hiperdinâmica dos segmentos normais do ventrículo esquerdo durante o pico do estresse cardíaco.", "RI": "Observada <x> do(s) segmento(s) <x> da(s) parede(s) <x> no pico do estresse cardíaco.", "SS": "Não houve referências a sintomas sugestivos de angina durante o exame.", "SARRIT": "Não houve arritmias durante o exame. "};
 BANKS["Estresse conclusões"]={"EEDAI": "Ecocardiograma sob estresse pela dobutamina-atropina ineficaz para pesquisa de isquemia miocárdica.", "EEDAN": "Ecocardiograma sob estresse pela dobutamina-atropina negativo para isquemia miocárdica.", "EEDANV": "Ecocardiograma sob estresse pela dobutamina-atropina negativo para viabilidade miocárdica.", "EEDAP": "Ecocardiograma sob estresse pela dobutamina-atropina positivo para a presença de isquemia miocárdica em parede (s) <x>.", "EEDAPIV": "Ecocardiograma sob estresse pela dobutamina-atropina positivo para a presença de isquemia e viabilidade em parede (s) <x>.", "EEDI": "Ecocardiograma sob estresse pela dobutamina ineficaz para pesquisa de isquemia miocárdica.", "EEDN": "Ecocardiograma sob estresse pela dobutamina negativo para isquemia miocárdica.", "EEDNV": "Ecocardiograma sob estresse pela dobutamina negativo para viabilidade miocárdica.", "EEDP": "Ecocardiograma sob estresse pela dobutamina positivo para a presença de isquemia miocárdica em parede (s) <x>.", "EEDPOSMV": "Ecocardiograma sob estresse pela dobutamina positivo para a presença de miocárdio viável em parede (s) <x>.", "NEG": "Exame negativo para a presença de isquemia miocárdica.", "NEGMV": "Exame negativo para a presença de viabilidade miocárdica.", "PNL": "Ausência de defeitos de perfusão no ventrículo esquerdo.", "POSI": "Exame positivo para a presença de isquemia miocárdica em parede(s) <x> (Anterior, Ântero-apical, Ântero-septo-apical, Lateral, Inferior, Apical, Apical localizado, Ântero-Lateral)", "POSIF": "Exame consistente com a presença de fibrose em parede (s) <x> (Anterior, Ântero-apical, Ântero-septo-apical, Lateral, Inferior, Apical, Apical localizado, Ântero-Lateral)", "POSIMV": "Exame positivo para a presença de isquemia e miocárdio viável em parede(s) <x> (Anterior, Ântero-apical, Ântero-septo-apical, Lateral, Inferior, Apical, Apical localizado, Ântero-Lateral)", "POSIN": "Exame consistente com a presença de necrose em parede (s) <x> (Anterior, Ântero-apical, Ântero-septo-apical, Lateral, Inferior, Apical, Apical localizado, Ântero-Lateral)", "POSMV": "Exame positivo para a presença de miocárdio viável em parede(s) <x> (Anterior, Ântero-apical, Ântero-septo-apical, Lateral, Inferior, Apical, Apical localizado, Ântero-Lateral)"};
+
+// Siglas locais da máscara de estresse físico.
+BANKS['Físico protocolo']={
+ CAP90:'Realizada captação das imagens em até 90 segundos após a interrupção do esforço físico, utilizando recursos digitais de processamento que permitem observação do coração em “quad screen” nas várias fases do exame.',
+ MON12:'Monitorização contínua através de eletrocardiograma de 12 derivações, com registros nos momentos significativos.'
+};
+BANKS['Físico sintomas']={
+ SINTN:'Não houve relato de dor torácica ou dispneia.',
+ DOR:'Houve relato de dor torácica durante o exame.',
+ DISP:'Houve relato de dispneia durante o exame.',
+ SINT:'Houve relato de <x> durante o exame.'
+};
+BANKS['Físico ECG basal']={
+ RS:'Ritmo sinusal.',
+ RSDR:'Ritmo sinusal. Alterações difusas da repolarização ventricular.',
+ FA:'Fibrilação atrial.',
+ ECG:'Apresentou <x>.'
+};
+BANKS['Físico ECG esforço']={
+ STN:'Taquicardia sinusal. Sem alterações significativas do segmento ST em relação ao repouso.',
+ SARRIT:'Não houve arritmias durante o exame.',
+ ECG:'Apresentou <x>.'
+};
+BANKS['Físico ECG recuperação']={
+ RECG:'Retorno ao padrão eletrocardiográfico basal.',
+ ECG:'Apresentou <x>.'
+};
+BANKS['Físico mobilidade']={
+ HIPER:'Observou-se hipercinesia em todas as paredes do ventrículo esquerdo.',
+ RB:'Retorno ao padrão basal ao final da recuperação.',
+ HMS:'Observou-se <x> durante o estresse.'
+};
+BANKS['Físico conclusões']={
+ EEFN:'Ecocardiograma sob estresse físico negativo para isquemia miocárdica.',
+ EEFP:'Ecocardiograma sob estresse físico positivo para isquemia miocárdica.',
+ EEFPP:'Ecocardiograma sob estresse físico positivo para a presença de isquemia miocárdica em parede(s) <x>.',
+ EEFI:'Ecocardiograma sob estresse físico inconclusivo para avaliação de isquemia miocárdica.'
+};
