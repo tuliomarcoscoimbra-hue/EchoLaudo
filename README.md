@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.26
+# EchoLaudo Beta 0.29
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -11,3 +11,11 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Quatro novas siglas de valva aórtica bivalvular: BAVNCCD, BAVNCCE, BAVCDCE e BAVV.
 
 - Base 0.25: copiar comentários e conclusões juntos, sem dados do exame ou tabela.
+
+- Configuração opcional de fonte e tamanho na cópia HTML, salva localmente. Arial 10 preserva o HTML original; prévia/PDF e fallback de seleção permanecem originais.
+
+- Formato tabela (ambos ou sexo automático) ou texto simples, preferências locais independentes do paciente.
+
+- Laudo completo com ou sem título, salvo nas preferências locais.
+- Texto simples: dados do exame em uma linha, seções em caixa alta, espaçamentos explícitos e valores de referência conforme o sexo.
+- Nomenclatura: volume diastólico final do VE e volume sistólico final do VE.
