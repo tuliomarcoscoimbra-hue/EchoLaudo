@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.30
+# EchoLaudo Beta 0.32
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -23,3 +23,7 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Estresse físico em esteira: eco de repouso, protocolos Bruce/Bruce modificado/Ellestad/Outro, tempo total, estágio opcional, METS, pressão arterial, sintomas, ECG e mobilidade segmentar.
 - FC de repouso reaproveitada; FC máxima/submáxima e percentual atingido calculados a partir da idade e FC de pico.
 - Descrição de esforço construída com os dados preenchidos; frases editáveis em grupos com siglas locais. Conclusões do repouso mantidas e conclusão específica do estresse selecionada manualmente.
+
+- Estresse físico: conclusão padrão EEFN (editável), EEFI com a observação de FC submáxima não atingida; rótulos de modalidade, indicação, medicações, FC, ECG e PA em negrito no laudo formatado.
+
+- Padronização dos títulos de estresse farmacológico e físico e subtítulos de repouso e estresse físico para ECODOPPLERCARDIOGRAMA.
