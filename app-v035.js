@@ -35,8 +35,88 @@ let info=[['Peso',num('weight')?$('weight').value+' kg':''],['Altura',num('heigh
 const searchable=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function openSearch(i,inp,ta,expand){let d=$('phraseSearch'),q=$('searchQuery'),results=$('searchResults'),b=bankFor(i); $('searchTitle').textContent='Buscar — '+groups[i][0];function choose(k){inp.value=k;d.close();expand();}function render(){let term=searchable(q.value.trim());results.replaceChildren();let entries=Object.entries(b).filter(([k,v])=>searchable(k+' '+v).includes(term));for(let [k,v] of entries){let btn=document.createElement('button');btn.type='button';btn.innerHTML='<strong>'+esc(k)+'</strong>'+esc(v);btn.onclick=()=>choose(k);results.append(btn);}if(!entries.length)results.textContent='Nenhuma frase encontrada.';}q.value='';q.oninput=render;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();let k=norm(q.value);if(Object.hasOwn(b,k))choose(k);else if(results.querySelectorAll('button').length===1)results.querySelector('button').click();}};$('closeSearch').onclick=()=>d.close();render();d.showModal();q.focus();}
 function validate(){if(dirty){$('status').textContent='Atualize o laudo antes de exportar.';return false;}let a=warnings();if(/<x>|\[<>\]|\bXX\b|>< 50%/.test($('report').innerText))a.push('Marcadores ainda presentes no laudo.');if(a.length){$('warnings').textContent=a.join(' • ');return confirm('Existem pendências. Deseja continuar mesmo assim?');}return true;}
-function clipboardHTML(el){let clone=el.cloneNode(true);for(let u of clone.querySelectorAll('u')){if(u.closest('b,strong')||u.querySelector('b,strong')){u.style.fontWeight='bold';u.style.textDecoration='underline';for(let b of u.querySelectorAll('b,strong'))b.style.fontWeight='bold';}}for(let st of clone.querySelectorAll('strong')){let b=document.createElement('b');for(let a of st.attributes)b.setAttribute(a.name,a.value);b.style.fontWeight='bold';b.innerHTML=st.innerHTML;st.replaceWith(b);}const original='<div style="font-family:Arial;font-size:10pt;line-height:1.2">'+clone.innerHTML+'</div>';return formatClipboardFont(original);}
-async function copyReport(part){if(!validate())return;if(part==='all'&&(layout.format==='text'||layout.refs==='auto')&&!$('sex').value&&rows.some(([id])=>num(id))){$('status').textContent='Selecione o sexo e atualize o laudo.';return;}let combined=part==='descriptionAndConclusion',el=part==='all'?$('report'):$(part),desc=$('description'),conc=$('conclusion');if(combined){if(!desc||!conc)return;el=document.createElement('div');el.append(desc.cloneNode(true),conc.cloneNode(true));}if(!el)return;if(layout.format==='text'){const text=combined?[plainReport(desc),plainReport(conc)].filter(Boolean).join('\n\n'):plainReport(el);try{await navigator.clipboard.writeText(text);$('status').textContent='Texto simples copiado.';}catch{$('status').textContent='Não foi possível copiar. Selecione o texto e copie manualmente.';}return;}try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([clipboardHTML(el)],{type:'text/html'}),'text/plain':new Blob([combined?[desc.innerText,conc.innerText].join('\n\n'):el.innerText],{type:'text/plain'})})]);$('status').textContent='Copiado.';}catch{let range=document.createRange();if(combined){range.setStartBefore(desc);range.setEndAfter(conc);}else range.selectNodeContents(el);let s=getSelection();s.removeAllRanges();s.addRange(range);$('status').textContent='Texto selecionado. Use Ctrl/Cmd+C ou Copiar.';}}
+// Perfil experimental de cópia para editores legados que não preservam largura percentual.
+// O laudo padrão e o conteúdo das células permanecem inalterados.
+function applyCSTable(root){
+  for(const table of root.querySelectorAll('table')){
+    const rows=Array.from(table.rows);
+    const count=Math.max(0,...rows.map(row=>Array.from(row.cells).reduce((n,c)=>n+c.colSpan,0)));
+    // Proporções da terceira aba da planilha de referência (A-D).
+    const widths=count===4?[266,100,137,137]:count===3?[340,110,190]:null;
+    if(!widths)continue;
+    const total=widths.reduce((a,b)=>a+b,0);
+    table.setAttribute('width',String(total));
+    table.setAttribute('cellspacing','0');
+    table.setAttribute('cellpadding','3');
+    table.setAttribute('border','1');
+    const borderColor='#d0d0d0';
+    table.setAttribute('bordercolor',borderColor);
+    table.setAttribute('bordercolorlight',borderColor);
+    table.setAttribute('bordercolordark',borderColor);
+    table.style.border='1px solid '+borderColor;
+    table.style.width=total+'px';
+    for(const prop of ['min-width','max-width','mso-table-lspace','mso-table-rspace'])table.style.removeProperty(prop);
+    table.style.tableLayout='fixed';
+    table.style.borderCollapse='collapse';
+    for(const old of table.querySelectorAll(':scope > colgroup'))old.remove();
+    const cols=document.createElement('colgroup');
+    for(const w of widths){
+      const col=document.createElement('col');
+      col.setAttribute('width',String(w));col.style.width=w+'px';cols.append(col);
+    }
+    table.insertBefore(cols,table.firstChild);
+    // Simplifica o cabeçalho para a mesma estrutura de linhas do corpo.
+    if(table.tHead){
+      const body=table.tBodies[0]||table.createTBody();
+      const first=body.firstChild;
+      for(const row of Array.from(table.tHead.rows))body.insertBefore(row,first);
+      table.deleteTHead();
+    }
+    for(const row of rows){
+      let pos=0;
+      for(let cell of Array.from(row.cells)){
+        const wasHeader=cell.tagName==='TH';
+        if(wasHeader){
+          const td=document.createElement('td');
+          for(const attr of cell.attributes)td.setAttribute(attr.name,attr.value);
+          td.innerHTML=cell.innerHTML;td.style.fontWeight='bold';cell.replaceWith(td);cell=td;
+        }
+        const span=cell.colSpan,w=widths.slice(pos,pos+span).reduce((a,b)=>a+b,0);
+        pos+=span;
+        if(w<=0)continue;
+        cell.setAttribute('width',String(w));cell.style.width=w+'px';
+        cell.style.boxSizing='border-box';
+        cell.setAttribute('bordercolor',borderColor);
+        cell.style.border='1px solid '+borderColor;
+        if(span===count&&cell.style.backgroundColor)cell.style.backgroundColor='#bfbfbf';
+        if(wasHeader&&pos-span>=2)cell.style.backgroundColor='#f2f2f2';
+        for(const prop of ['min-width','max-width','overflow-wrap','word-break'])cell.style.removeProperty(prop);
+        cell.removeAttribute('nowrap');cell.style.whiteSpace='normal';
+        cell.setAttribute('align',cell.style.textAlign||'left');
+        cell.setAttribute('valign','middle');cell.style.verticalAlign='middle';
+        const rgb=cell.style.backgroundColor.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+        if(rgb)cell.setAttribute('bgcolor','#'+rgb.slice(1).map(n=>Number(n).toString(16).padStart(2,'0')).join(''));
+      }
+    }
+  }
+}
+function useCSTable(){return layout.format==='table'&&layout.tableCompat==='cs';}
+// Em editores que reconhecem quebra de página no HTML, inicia os comentários na próxima página.
+// Não se aplica à cópia isolada de comentários nem a laudos sem tabela.
+function applyCSPageBreak(root){
+  if(!useCSTable()||!root.querySelector('table'))return false;
+  const heading=root.querySelector('#description > p:first-child');
+  if(!heading)return false;
+  const original=(heading.getAttribute('style')||'')
+    .replace(/(?:^|;)\s*(?:page-break-before|break-before)\s*:[^;]*(?=;|$)/gi,'')
+    .trim().replace(/;+\s*$/,'');
+  // Grava ambas as grafias no atributo, pois leitores antigos podem ignorar break-before.
+  heading.setAttribute('style',(original?original+';':'')+'page-break-before:always;break-before:page;');
+  return true;
+}
+
+function clipboardHTML(el){let clone=el.cloneNode(true);if(useCSTable())applyCSTable(clone);for(let u of clone.querySelectorAll('u')){if(u.closest('b,strong')||u.querySelector('b,strong')){u.style.fontWeight='bold';u.style.textDecoration='underline';for(let b of u.querySelectorAll('b,strong'))b.style.fontWeight='bold';}}for(let st of clone.querySelectorAll('strong')){let b=document.createElement('b');for(let a of st.attributes)b.setAttribute(a.name,a.value);b.style.fontWeight='bold';b.innerHTML=st.innerHTML;st.replaceWith(b);}const original='<div style="font-family:Arial;font-size:10pt;line-height:1.2">'+clone.innerHTML+'</div>';const formatted=formatClipboardFont(original);if(!useCSTable()||!clone.querySelector('table'))return formatted;const output=document.createElement('template');output.innerHTML=formatted;applyCSPageBreak(output.content);return output.innerHTML;}
+async function copyReport(part){if(!validate())return;if(part==='all'&&(layout.format==='text'||layout.refs==='auto')&&!$('sex').value&&rows.some(([id])=>num(id))){$('status').textContent='Selecione o sexo e atualize o laudo.';return;}let combined=part==='descriptionAndConclusion',el=part==='all'?$('report'):$(part),desc=$('description'),conc=$('conclusion');if(combined){if(!desc||!conc)return;el=document.createElement('div');el.append(desc.cloneNode(true),conc.cloneNode(true));}if(!el)return;if(layout.format==='text'){const text=combined?[plainReport(desc),plainReport(conc)].filter(Boolean).join('\n\n'):plainReport(el);try{await navigator.clipboard.writeText(text);$('status').textContent='Texto simples copiado.';}catch{$('status').textContent='Não foi possível copiar. Selecione o texto e copie manualmente.';}return;}try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([clipboardHTML(el)],{type:'text/html'}),'text/plain':new Blob([combined?[desc.innerText,conc.innerText].join('\n\n'):el.innerText],{type:'text/plain'})})]);$('status').textContent='Copiado.';}catch{if(part==='all'&&useCSTable()){applyCSTable(el);applyCSPageBreak(el);}let range=document.createRange();if(combined){range.setStartBefore(desc);range.setEndAfter(conc);}else range.selectNodeContents(el);let s=getSelection();s.removeAllRanges();s.addRange(range);$('status').textContent='Texto selecionado. Use Ctrl/Cmd+C ou Copiar.';}}
 function resetAll(){if(!confirm('Limpar todos os dados e iniciar novo paciente?'))return;for(let id of ['weight','height','rhythm','hr','sex','age'])$(id).value='';$('method').value='Teichholz';stressState={};physicalState={};initMeasures();initSections();calc();generate();}
 let stressState={};
 const phaseNames=['Repouso','Baixa Dose','Pico','Recuperação'];
@@ -184,11 +264,11 @@ const allowedFonts=['Arial','Calibri','Times New Roman','Verdana','Tahoma','defa
 function readFontSettings(){try{const v=JSON.parse(localStorage.getItem(fontKey)||'null');if(v&&allowedFonts.includes(v.font)&&Number.isInteger(v.size)&&v.size>=8&&v.size<=14)return v;}catch{}return {font:'Arial',size:10};}
 let copyFontSettings=readFontSettings();
 const layoutKey='echolaudo-layout-v1';
-function readLayout(){try{const v=JSON.parse(localStorage.getItem(layoutKey)||'null');if(v&&['table','text'].includes(v.format)&&['both','auto'].includes(v.refs))return {format:v.format,refs:v.refs,withTitle:v.withTitle!==false};}catch{}return {format:'table',refs:'both',withTitle:true};}
+function readLayout(){try{const v=JSON.parse(localStorage.getItem(layoutKey)||'null');if(v&&['table','text'].includes(v.format)&&['both','auto'].includes(v.refs))return {format:v.format,refs:v.refs,withTitle:v.withTitle!==false,tableCompat:v.tableCompat==='cs'?'cs':'standard'};}catch{}return {format:'table',refs:'both',withTitle:true,tableCompat:'standard'};}
 let layout=readLayout();
-function syncLayoutControls(){ $('reportFormat').value=layout.format;$('reportTitle').value=layout.withTitle?'with':'without';$('reportRefs').value=layout.format==='text'?'auto':layout.refs;$('reportRefs').disabled=layout.format==='text';$('reportFont').disabled=layout.format==='text';$('reportSize').disabled=layout.format==='text'||copyFontSettings.font==='default';}
-function saveLayout(){const format=$('reportFormat').value;const refs=format==='text'||$('reportRefs').disabled?layout.refs:$('reportRefs').value;layout={format,refs,withTitle:$('reportTitle').value!=='without'};syncLayoutControls();try{localStorage.setItem(layoutKey,JSON.stringify(layout));$('fontStatus').textContent='Preferência salva neste navegador.';}catch{$('fontStatus').textContent='Preferência aplicada nesta sessão.';}dirty=true;$('status').textContent='Formato alterado. Atualize o laudo.';}
-function restoreSettings(){ $('reportFormat').value='table';$('reportRefs').value='both';$('reportRefs').disabled=false;$('reportTitle').value='with';saveLayout();restoreFontSettings();syncLayoutControls();}
+function syncLayoutControls(){ $('reportFormat').value=layout.format;$('reportTitle').value=layout.withTitle?'with':'without';$('reportRefs').value=layout.format==='text'?'auto':layout.refs;$('reportRefs').disabled=layout.format==='text';$('reportTableCompat').value=layout.tableCompat;$('reportTableCompat').disabled=layout.format==='text';$('reportFont').disabled=layout.format==='text';$('reportSize').disabled=layout.format==='text'||copyFontSettings.font==='default';}
+function saveLayout(){const format=$('reportFormat').value;const refs=format==='text'||$('reportRefs').disabled?layout.refs:$('reportRefs').value;layout={format,refs,withTitle:$('reportTitle').value!=='without',tableCompat:$('reportTableCompat').value==='cs'?'cs':'standard'};syncLayoutControls();try{localStorage.setItem(layoutKey,JSON.stringify(layout));$('fontStatus').textContent='Preferência salva neste navegador.';}catch{$('fontStatus').textContent='Preferência aplicada nesta sessão.';}dirty=true;$('status').textContent='Formato alterado. Atualize o laudo.';}
+function restoreSettings(){ $('reportFormat').value='table';$('reportRefs').value='both';$('reportRefs').disabled=false;$('reportTitle').value='with';$('reportTableCompat').value='standard';saveLayout();restoreFontSettings();syncLayoutControls();}
 function cleanPlainText(text){return text.replace(/\u00a0/g,' ').replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();}
 function plainReport(el){
   // Separate preview blocks with a real empty line in clipboard text, not visual margins.

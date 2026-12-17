@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.34
+# EchoLaudo Beta 0.35
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -31,3 +31,5 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Opção independente “Compatibilidade da tabela”: Padrão (original) ou CS Laudos (experimental, larguras fixas em pixels, colgroup e cabeçalho simplificado na cópia). Permanece salva no navegador; fonte, sexo, título e texto simples são independentes.
 
 - Refinamento exclusivo do perfil CS Laudos: largura fixa de 640 px, proporções da planilha de referência, bordas cinza-claro (#D0D0D0) e sombreados #BFBFBF/#F2F2F2. Perfil padrão inalterado.
+
+- Exclusivo CS Laudos: quebra de página antes de COMENTÁRIOS na cópia do laudo completo com tabela, via atributo CSS compatível com editores HTML. A cópia isolada de comentários, o texto simples e os demais perfis permanecem inalterados. É necessário confirmar o suporte pelo editor de destino.
