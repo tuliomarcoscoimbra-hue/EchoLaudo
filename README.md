@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.35
+# EchoLaudo Beta 0.37
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -33,3 +33,9 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Refinamento exclusivo do perfil CS Laudos: largura fixa de 640 px, proporções da planilha de referência, bordas cinza-claro (#D0D0D0) e sombreados #BFBFBF/#F2F2F2. Perfil padrão inalterado.
 
 - Exclusivo CS Laudos: quebra de página antes de COMENTÁRIOS na cópia do laudo completo com tabela, via atributo CSS compatível com editores HTML. A cópia isolada de comentários, o texto simples e os demais perfis permanecem inalterados. É necessário confirmar o suporte pelo editor de destino.
+
+- Perfis independentes (Padrão, WebRis / TASY, Climaterium, CS Laudos, Hapvida e Medware). Todos os perfis de clínica iniciam sem título; a opção de título continua disponível. Cada ajuste é salvo localmente por perfil e a seleção permanece ao iniciar novo paciente ou reabrir a página. As preferências da 0.35 migram para o perfil genérico Padrão.
+- WebRis / TASY e Medware: tabela padrão, ambas as referências, Arial 10. Climaterium: tabela padrão, ambas as referências, fonte do sistema. CS Laudos: tabela especial, ambas as referências, fonte do sistema; preserva largura e quebra da 0.35. Hapvida: texto simples, referência de acordo com o sexo. Medware não tem garantia de cópia direta; a alternativa via Word continua recomendada quando a formatação não for preservada.
+- Janela de formatação responsiva, com campos em duas colunas no desktop e uma no celular; restaurar somente o perfil selecionado.
+
+- Botão Referências em Medidas e função ventricular, abre tabela colorida de consulta fornecida pelo usuário, com seleção automática pelo sexo do paciente e alternância independente. Mantidas exatamente as faixas enviadas, inclusive sobreposições de VAD/VD médio e lacuna do AE feminino; nenhuma mudança aos cálculos, classificação automática ou laudo copiado/PDF.

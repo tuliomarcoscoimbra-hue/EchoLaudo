@@ -259,16 +259,126 @@ function physicalReport(){
   return out+reportGap;
 }
 
+
+// Tabela de consulta transcrita do modelo fornecido pelo usuário.
+// Mantém as faixas originais, inclusive sobreposições/lacunas, sem interferir nas medidas.
+const consultationRows=[
+  ['Raiz da aorta (mm)',['28–40','','',''],['24–36','','','']],
+  ['Aorta ascendente (mm)',['22–38','','',''],['19–35','','','']],
+  ['Arco aórtico (mm)',['22–36','','','']],
+  ['AE linear (mm)',['30–40','41–46','47–52','> 52'],['27–38','39–42','43–46','> 47']],
+  ['VAE (mL/m²)',['≤ 34','35–41','42–48','> 48']],
+  ['DDVE (mm)',['42–58','59–63','64–68','> 68'],['38–52','53–56','57–61','> 61']],
+  ['IMVE (g/m²)',['49–115','116–131','132–148','> 148'],['43–95','96–108','109–121','> 121']],
+  ['FEVE (%)',['≥ 52','41–51','30–40','< 30'],['≥ 54','41–53','30–40','< 30']],
+  ['AAD (cm²)',['< 19','19–22','23–24','> 24']],
+  ['VAD (mL/m²)',['< 30','30–36','36–41','> 41']],
+  ['VD basal (mm)',['< 41','41–44','45–49','> 49']],
+  ['VD médio (mm)',['< 35','35–38','38–42','> 42']],
+  ['VSVD proximal – eixo longo (mm)',['< 33','33–35','36–39','> 39']],
+  ['VSVD proximal – eixo curto (mm)',['< 34','34–38','39–41','> 41']],
+  ['VSVD distal – eixo curto (mm)',['< 29','29–30','31–33','> 33']],
+  ['TAPSE (mm)',['> 17','≤ 17 e > 13','≤ 13 e > 10','≤ 10']],
+  ["S’ (cm/s)",['> 9,5','≤ 9,5 e > 7,2','≤ 7,2 e > 5','≤ 5']],
+  ['FAC (%)',['> 35','≤ 35 e > 29','≤ 29 e > 22','≤ 22']]
+];
+function showMeasureReferences(sex){
+  sex=sex==='F'?'F':'M';
+  $('referenceTableBody').innerHTML=consultationRows.map(([label,m,f=m])=>'<tr><th scope="row">'+esc(label)+'</th>'+ (sex==='F'?f:m).map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr>').join('');
+  $('referenceTable').setAttribute('aria-label','Valores de referência – '+(sex==='F'?'Feminino':'Masculino'));
+  document.querySelectorAll('[data-reference-sex]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.referenceSex===sex)));
+}
+function openMeasureReferences(){showMeasureReferences($('sex').value);$('measureReferences').showModal();}
+
 const fontKey='echolaudo-copy-font-v1';
-const allowedFonts=['Arial','Calibri','Times New Roman','Verdana','Tahoma','default'];
-function readFontSettings(){try{const v=JSON.parse(localStorage.getItem(fontKey)||'null');if(v&&allowedFonts.includes(v.font)&&Number.isInteger(v.size)&&v.size>=8&&v.size<=14)return v;}catch{}return {font:'Arial',size:10};}
-let copyFontSettings=readFontSettings();
 const layoutKey='echolaudo-layout-v1';
-function readLayout(){try{const v=JSON.parse(localStorage.getItem(layoutKey)||'null');if(v&&['table','text'].includes(v.format)&&['both','auto'].includes(v.refs))return {format:v.format,refs:v.refs,withTitle:v.withTitle!==false,tableCompat:v.tableCompat==='cs'?'cs':'standard'};}catch{}return {format:'table',refs:'both',withTitle:true,tableCompat:'standard'};}
-let layout=readLayout();
-function syncLayoutControls(){ $('reportFormat').value=layout.format;$('reportTitle').value=layout.withTitle?'with':'without';$('reportRefs').value=layout.format==='text'?'auto':layout.refs;$('reportRefs').disabled=layout.format==='text';$('reportTableCompat').value=layout.tableCompat;$('reportTableCompat').disabled=layout.format==='text';$('reportFont').disabled=layout.format==='text';$('reportSize').disabled=layout.format==='text'||copyFontSettings.font==='default';}
-function saveLayout(){const format=$('reportFormat').value;const refs=format==='text'||$('reportRefs').disabled?layout.refs:$('reportRefs').value;layout={format,refs,withTitle:$('reportTitle').value!=='without',tableCompat:$('reportTableCompat').value==='cs'?'cs':'standard'};syncLayoutControls();try{localStorage.setItem(layoutKey,JSON.stringify(layout));$('fontStatus').textContent='Preferência salva neste navegador.';}catch{$('fontStatus').textContent='Preferência aplicada nesta sessão.';}dirty=true;$('status').textContent='Formato alterado. Atualize o laudo.';}
-function restoreSettings(){ $('reportFormat').value='table';$('reportRefs').value='both';$('reportRefs').disabled=false;$('reportTitle').value='with';$('reportTableCompat').value='standard';saveLayout();restoreFontSettings();syncLayoutControls();}
+const profileKey='echolaudo-clinic-profiles-v1';
+const allowedFonts=['Arial','Calibri','Times New Roman','Verdana','Tahoma','default'];
+const profileDefaults=Object.freeze({
+  standard:{format:'table',refs:'both',withTitle:true,tableCompat:'standard',font:'Arial',size:10},
+  webris:{format:'table',refs:'both',withTitle:false,tableCompat:'standard',font:'Arial',size:10},
+  climaterium:{format:'table',refs:'both',withTitle:false,tableCompat:'standard',font:'default',size:10},
+  cs:{format:'table',refs:'both',withTitle:false,tableCompat:'cs',font:'default',size:10},
+  hapvida:{format:'text',refs:'auto',withTitle:false,tableCompat:'standard',font:'default',size:10},
+  medware:{format:'table',refs:'both',withTitle:false,tableCompat:'standard',font:'Arial',size:10}
+});
+function getSavedSetting(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
+function sanitizedProfile(v,defaults){
+  return {
+    format:['table','text'].includes(v?.format)?v.format:defaults.format,
+    refs:['both','auto'].includes(v?.refs)?v.refs:defaults.refs,
+    withTitle:typeof v?.withTitle==='boolean'?v.withTitle:defaults.withTitle,
+    tableCompat:['standard','cs'].includes(v?.tableCompat)?v.tableCompat:defaults.tableCompat,
+    font:allowedFonts.includes(v?.font)?v.font:defaults.font,
+    size:Number.isInteger(v?.size)&&v.size>=8&&v.size<=14?v.size:defaults.size
+  };
+}
+function readLayout(){const v=getSavedSetting(layoutKey);const {format,refs,withTitle,tableCompat}=sanitizedProfile(v,profileDefaults.standard);return {format,refs,withTitle,tableCompat};}
+function readFontSettings(){const {font,size}=sanitizedProfile(getSavedSetting(fontKey),profileDefaults.standard);return {font,size};}
+function readProfiles(){
+  const stored=getSavedSetting(profileKey), valid=stored&&Object.hasOwn(profileDefaults,stored.active)&&stored.profiles&&typeof stored.profiles==='object';
+  const profiles={};
+  for(const [id,preset] of Object.entries(profileDefaults))profiles[id]=sanitizedProfile(valid?stored.profiles[id]:null,preset);
+  // Preserve preferences from Beta 0.35 as the generic profile, without guessing a clinic.
+  if(!valid)profiles.standard={...readLayout(),...readFontSettings()};
+  return {active:valid?stored.active:'standard',profiles};
+}
+const clinicSettings=readProfiles();
+let activeProfile=clinicSettings.active;
+let layout,copyFontSettings;
+function loadProfile(id){
+  const {format,refs,withTitle,tableCompat,font,size}=clinicSettings.profiles[id];
+  layout={format,refs,withTitle,tableCompat};copyFontSettings={font,size};
+}
+loadProfile(activeProfile);
+function syncLayoutControls(){
+  $('clinicProfile').value=activeProfile;
+  $('reportFormat').value=layout.format;
+  $('reportTitle').value=layout.withTitle?'with':'without';
+  $('reportRefs').value=layout.format==='text'?'auto':layout.refs;
+  $('reportRefs').disabled=layout.format==='text';
+  $('reportTableCompat').value=layout.tableCompat;
+  $('reportTableCompat').disabled=layout.format==='text';
+  $('reportFont').value=copyFontSettings.font;
+  $('reportFont').disabled=layout.format==='text';
+  $('reportSize').value=String(copyFontSettings.size);
+  $('reportSize').disabled=layout.format==='text'||copyFontSettings.font==='default';
+  const notices=[];
+  if(layout.format==='table'&&layout.tableCompat==='cs')notices.push('Tabela compatível com CS Laudos e solicitação de quebra de página antes dos comentários.');
+  if(activeProfile==='medware')notices.push('Medware: a cópia direta com formatação não funcionou no teste anterior. Se necessário, cole primeiro no Word e depois no Medware.');
+  $('profileNotice').textContent=notices.join(' ');
+  $('profileNotice').hidden=notices.length===0;
+}
+function persistProfile(){
+  clinicSettings.active=activeProfile;
+  clinicSettings.profiles[activeProfile]={...layout,...copyFontSettings};
+  try{
+    localStorage.setItem(profileKey,JSON.stringify(clinicSettings));
+    // Keep previous keys for compatibility if the user rolls back to an earlier release.
+    localStorage.setItem(layoutKey,JSON.stringify(layout));
+    localStorage.setItem(fontKey,JSON.stringify(copyFontSettings));
+    $('fontStatus').textContent='Preferência salva para este perfil.';
+  }catch{$('fontStatus').textContent='Preferência aplicada nesta sessão; navegador não permitiu salvar.';}
+}
+function layoutChanged(){
+  // Preserve the explicit review step of the existing report workflow.
+  dirty=true;$('status').textContent='Formato alterado. Atualize o laudo.';
+}
+function switchProfile(){
+  const id=$('clinicProfile').value;
+  if(!Object.hasOwn(profileDefaults,id)||id===activeProfile)return;
+  activeProfile=id;loadProfile(id);syncLayoutControls();persistProfile();layoutChanged();
+}
+function saveLayout(){
+  const format=$('reportFormat').value;
+  const refs=format==='text'||$('reportRefs').disabled?layout.refs:$('reportRefs').value;
+  layout={format,refs,withTitle:$('reportTitle').value!=='without',tableCompat:$('reportTableCompat').value==='cs'?'cs':'standard'};
+  syncLayoutControls();persistProfile();layoutChanged();
+}
+function restoreSettings(){
+  clinicSettings.profiles[activeProfile]={...profileDefaults[activeProfile]};
+  loadProfile(activeProfile);syncLayoutControls();persistProfile();layoutChanged();
+}
 function cleanPlainText(text){return text.replace(/\u00a0/g,' ').replace(/\r\n?/g,'\n').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();}
 function plainReport(el){
   // Separate preview blocks with a real empty line in clipboard text, not visual margins.
@@ -344,9 +454,12 @@ function applyLayout(){
   report.replaceChildren(plainBlock(parts.join('\n\n'),'plainHeader'),plainBlock(plainParagraphs(desc),'description'),plainBlock(plainParagraphs(conc),'conclusion'));
 }
 
-function openFontSettings(){syncLayoutControls(); $('reportFont').value=copyFontSettings.font;$('reportSize').value=String(copyFontSettings.size);$('reportSize').disabled=layout.format==='text'||copyFontSettings.font==='default';$('fontStatus').textContent='';$('fontSettings').showModal();}
-function saveFontSettings(){const font=$('reportFont').value,size=Number($('reportSize').value);if(!allowedFonts.includes(font)||!Number.isInteger(size)||size<8||size>14)return;copyFontSettings={font,size};$('reportSize').disabled=font==='default';try{localStorage.setItem(fontKey,JSON.stringify(copyFontSettings));$('fontStatus').textContent='Preferência salva neste navegador.';}catch{$('fontStatus').textContent='Preferência aplicada nesta sessão; navegador não permitiu salvar.';}}
-function restoreFontSettings(){$('reportFont').value='Arial';$('reportSize').value='10';saveFontSettings();}
+function openFontSettings(){syncLayoutControls();$('fontStatus').textContent='';$('fontSettings').showModal();}
+function saveFontSettings(){
+  const font=$('reportFont').value,size=Number($('reportSize').value);
+  if(!allowedFonts.includes(font)||!Number.isInteger(size)||size<8||size>14)return;
+  copyFontSettings={font,size};syncLayoutControls();persistProfile();
+}
 function formatClipboardFont(html){const {font,size}=copyFontSettings;if(font==='Arial'&&size===10)return html;const template=document.createElement('template');template.innerHTML=html;for(const el of template.content.querySelectorAll('*')){el.style.removeProperty('font-family');el.style.removeProperty('font-size');if(el.tagName==='FONT'){el.removeAttribute('face');el.removeAttribute('size');}}if(font!=='default'){for(const el of template.content.querySelectorAll('div,p,table,td,th,span,b,u,strong')){el.style.fontFamily=font;el.style.fontSize=size+'pt';}}return template.innerHTML;}
 
 initMeasures();initSections();document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('#measure')||['weight','height','sex'].includes(e.target.id))calc();else if(!e.target.closest('#report'))dirty=true;});$('method').addEventListener('change',()=>{for(let id of ['edv','esv','ef'])$(id).value='';calc();});$('sex').addEventListener('change',calc);$('age').addEventListener('input',()=>{syncStress();syncPhysicalHR();});$('hr').addEventListener('input',syncPhysicalHR);calc();generate();
