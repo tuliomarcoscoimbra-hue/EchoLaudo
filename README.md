@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.39
+# EchoLaudo Beta 0.41
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -43,3 +43,7 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Padronização da tabela de consulta com desigualdades explícitas em todas as faixas; AE feminino importante >46 mm e masculino >52 mm. VAD por discos: discreto ≥30 e ≤36 e moderado >36 e ≤41. VD basal e médio: normalidade ASE 2015 (25–41 e 19–35 mm), aumento graduado por cortes superiores adaptados da ASE 2025. A classificação automática do VD médio agora inclui 35 mm como normal, e os valores de referência no laudo são consistentes. As faixas da consulta para medidas disponíveis compartilham a mesma fonte de dados do formulário. Não houve mudanças de fórmulas, banco de frases ou perfis de clínica.
 
 - Exibição compacta das tabelas de consulta, com intervalos inteiros separados por traços como na Beta 0.37, mantendo todos os limites corrigidos da Beta 0.38 (VD basal 25–41/42–44/45–49; VD médio 19–35/36–38/39–42; VAD <30/30–36/37–41; AE feminino >46 importante). TAPSE, S’ e FAC permanecem em desigualdades. A apresentação não altera a lógica nem os pontos de corte para valores decimais.
+
+- Compatibilidade de caracteres em todos os perfis na prévia, cópia HTML, texto simples e PDF: traços tipográficos são substituídos por hífen comum; ≥ e ≤ (também >= e <=) por > ou = e < ou =, respectivamente. Preservados acentos, unidades, valores, formatação, cálculos, classificação clínica e tabelas de consulta. A cópia de comentários e conclusões também normaliza esses caracteres.
+
+- EEFI: substituição de “inconclusivo” por “ineficaz” na conclusão de estresse físico, sem outras alterações.

@@ -38,5 +38,5 @@ BANKS['Físico conclusões']={
  EEFN:'Ecocardiograma sob estresse físico negativo para isquemia miocárdica.',
  EEFP:'Ecocardiograma sob estresse físico positivo para isquemia miocárdica.',
  EEFPP:'Ecocardiograma sob estresse físico positivo para a presença de isquemia miocárdica em parede(s) <x>.',
- EEFI:'Ecocardiograma sob estresse físico inconclusivo para avaliação de isquemia miocárdica (paciente não atingiu a FC submáxima estimada).'
+ EEFI:'Ecocardiograma sob estresse físico ineficaz para avaliação de isquemia miocárdica (paciente não atingiu a FC submáxima estimada).'
 };
