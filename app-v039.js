@@ -303,9 +303,18 @@ const consultationRows=[
   ["S’ (cm/s)",decreasingConsultation(9.5,7.2,5,true)],
   ['FAC (%)',decreasingConsultation(35,29,22,true)]
 ];
+// Display whole-number intervals compactly without changing the exact cutoffs.
+function compactReferenceRange(value){
+  let m=value.match(/^(≥|>) (\d+) e ≤ (\d+)$/);
+  if(m)return (Number(m[2])+(m[1]==='>'?1:0))+'–'+m[3];
+  m=value.match(/^< (\d+) e ≥ (\d+)$/);
+  if(m)return m[2]+'–'+(Number(m[1])-1);
+  // TAPSE, S’ and FAC keep their explicit inequalities.
+  return value;
+}
 function showMeasureReferences(sex){
   sex=sex==='F'?'F':'M';
-  $('referenceTableBody').innerHTML=consultationRows.map(([label,m,f=m])=>'<tr><th scope="row">'+esc(label)+'</th>'+ (sex==='F'?f:m).map(value=>'<td>'+esc(value)+'</td>').join('')+'</tr>').join('');
+  $('referenceTableBody').innerHTML=consultationRows.map(([label,m,f=m])=>'<tr><th scope="row">'+esc(label)+'</th>'+ (sex==='F'?f:m).map(value=>'<td>'+esc(compactReferenceRange(value))+'</td>').join('')+'</tr>').join('');
   $('referenceTable').setAttribute('aria-label','Valores de referência – '+(sex==='F'?'Feminino':'Masculino'));
   document.querySelectorAll('[data-reference-sex]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.referenceSex===sex)));
 }
