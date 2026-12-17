@@ -9,7 +9,7 @@ let examType='ECOTT';
 function switchExam(type){if(type===examType)return;if(!confirm('Trocar modalidade e carregar o modelo normal? Os comentários atuais serão substituídos; as medidas serão mantidas.'))return;examType=type;groups=type==='ESTRESSE'?[...basalGroups.slice(0,-1),['Descrição do estresse',['Estresse descrição'],['D','RH','SS','SARRIT']],['Conclusões',['Conclusões','Estresse conclusões'],['EEDAN']]]:type==='FISICO'?[...basalGroups.slice(0,-1),...physicalGroups,['Conclusões',['Conclusões','Físico conclusões'],['EEFN']]]:basalGroups;document.querySelectorAll('[data-exam]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.exam===type)));$('examSubtitle').textContent=(type==='ESTRESSE'?'Ecocardiograma sob estresse farmacológico':type==='FISICO'?'Ecocardiograma sob estresse físico':type==='ECOTE'?'Ecocardiograma transesofágico':'Ecocardiograma transtorácico')+' • uso local';initSections();generate();}
 const basalGroups=[['Observações iniciais',['Observações iniciais'],[]],['Câmaras cardíacas',['Câmaras Cardíacas'],['CCTN']],['Ventrículos',['Ventrículo Esquerdo','Diástole','Ventrículo Direito','Movimento do Septo + Dispositivos VD'],['VEN','VEFDN','VDN']],...['Mitral','Aórtica','Tricúspide','Pulmonar'].map(v=>['Valva '+v.toLowerCase(),['Valva '+v,'Prótese Biológica','Prótese Mecânica'],['VN',v==='Mitral'?'IM0':v==='Tricúspide'?'IT0':'EDN']]),['Aorta',['Aorta'],['AONL']],['Pericárdio',['Pericárdio'],['PN']],['Trombos e massas',['Trombos e Massas'],[]],['Septos',['Septos'],[]],['Observações',['Observação'],['PSAPMIN']],['Conclusões',['Conclusões'],['EN']]];
 let groups=basalGroups;
-const rows=[['ao','Raiz da aorta','mm',[28,40],[24,36]],['aoi','Raiz Ao/SC','mm/m²',[null,21],[null,22],1],['asc','Aorta ascendente','mm',[22,38],[19,35]],['asci','Ao Asc/SC','mm/m²',[null,19],[null,22],1],['ae','Átrio esquerdo','mm',[30,40,46,52],[27,38,42,46]],['vae','Volume AE indexado','mL/m²',[null,34,41,48],[null,34,41,48]],['vdb','VD basal','mm',[25,41,44,49],[25,41,44,49]],['vdm','VD médio','mm',[19,34,38,42],[19,34,38,42]],['sep','Septo ventricular','mm',[6,10],[6,9]],['pp','Parede posterior VE','mm',[6,10],[6,9]],['dd','Diâmetro diastólico VE','mm',[42,58,63,68],[38,52,56,61]],['ds','Diâmetro sistólico VE','mm',[25,40],[22,35]],['edv','Volume diastólico final do VE','mL',[],[],1],['esv','Volume sistólico final do VE','mL',[],[],1],['fs','Fração de encurtamento','%',[27,45],[25,43],1],['ef','Fração de ejeção','%',[52,null],[54,null],1],['mass','IMVE','g/m²',[49,115,131,148],[43,95,108,121],1],['rwt','Espessura relativa','',[null,.42],[null,.42],1]];
+const rows=[['ao','Raiz da aorta','mm',[28,40],[24,36]],['aoi','Raiz Ao/SC','mm/m²',[null,21],[null,22],1],['asc','Aorta ascendente','mm',[22,38],[19,35]],['asci','Ao Asc/SC','mm/m²',[null,19],[null,22],1],['ae','Átrio esquerdo','mm',[30,40,46,52],[27,38,42,46]],['vae','Volume AE indexado','mL/m²',[null,34,41,48],[null,34,41,48]],['vdb','VD basal','mm',[25,41,44,49],[25,41,44,49]],['vdm','VD médio','mm',[19,35,38,42],[19,35,38,42]],['sep','Septo ventricular','mm',[6,10],[6,9]],['pp','Parede posterior VE','mm',[6,10],[6,9]],['dd','Diâmetro diastólico VE','mm',[42,58,63,68],[38,52,56,61]],['ds','Diâmetro sistólico VE','mm',[25,40],[22,35]],['edv','Volume diastólico final do VE','mL',[],[],1],['esv','Volume sistólico final do VE','mL',[],[],1],['fs','Fração de encurtamento','%',[27,45],[25,43],1],['ef','Fração de ejeção','%',[52,null],[54,null],1],['mass','IMVE','g/m²',[49,115,131,148],[43,95,108,121],1],['rwt','Espessura relativa','',[null,.42],[null,.42],1]];
 const ref=r=>!r.length?'—':r[0]==null?'≤ '+r[1]:r[1]==null?'≥ '+r[0]:r[0]+'–'+r[1];let computed={},dirty=true;
 function initMeasures(){ $('measure').innerHTML=rows.map(([id,label,unit,m,f,auto])=>`${id==='ao'||id==='edv'?`<tr class="measure-group"><th colspan="4">${id==='ao'?'Parâmetros Estruturais':'Relações e Funções Ventriculares'}</th></tr>`:''}<tr id="row-${id}"><td>${label} ${unit?'('+unit+')':''}</td><td><input id="${id}" inputmode="decimal" ${auto?'readonly':''}><span class="grade" id="grade-${id}"></span></td><td>${ref(m)}</td><td>${ref(f)}</td></tr>`).join(''); }
 function calc(){let method=$('method').value, sex=$('sex').value,w=num('weight'),h=num('height'),dd=num('dd'),ds=num('ds'),sep=num('sep'),pp=num('pp'),ao=num('ao');let b=w&&h?.valueOf()?0.007184*h**.725*w**.425:null; $('bsa').value=fixed(b,2);let vol=d=>7*(d/10)**3/(2.4+d/10);let valid=dd&&ds&&ds<=dd;let c={aoi:ao&&b?ao/b:null,asci:num('asc')&&b?num('asc')/b:null,mass:dd&&sep&&pp&&b?(0.8*1.04*(((dd+sep+pp)/10)**3-(dd/10)**3)+.6)/b:null,rwt:dd&&pp?2*pp/dd:null,fs:method==='Teichholz'&&valid?100*(dd-ds)/dd:null};for(let id of ['edv','esv','ef']){$(id).readOnly=method==='Teichholz';$('row-'+id).hidden=method==='Visual'&&id!=='ef';} $('row-fs').hidden=method!=='Teichholz';if(method==='Teichholz'){c.edv=valid?vol(dd):null;c.esv=valid?vol(ds):null;c.ef=valid?100*(1-c.esv/c.edv):null;}else if(method==='Visual'){c.edv=null;c.esv=null;}for(let [id,v] of Object.entries(c))$(id).value=display(id,v);computed=c;for(let [id,l,u,m,f] of rows){let v=id in c?c[id]:num(id),r=sex==='M'?m:f, g=$('grade-'+id);if(['aoi','asci'].includes(id)&&v!=null)v=Number(v.toFixed(1));let cls='',text='';if(sex&&v!=null&&r.length){if(id==='ef'&&v<r[0]){cls=v<30?'severe':v<41?'moderate':'mild';}else if(r[0]!=null&&v<r[0])cls='other';else if(r[1]!=null&&v>r[1])cls=r.length>2?(v<=r[2]?'mild':v<=r[3]?'moderate':'severe'):'other';else cls='normal';text={normal:'Normal',mild:'Discreto',moderate:'Moderado',severe:'Importante',other:'Fora da referência'}[cls];}g.className="grade "+cls;g.textContent=text;}let mass=c.mass,rwt=c.rwt; $('geometry').textContent=sex&&mass!=null&&rwt!=null?'Geometria: '+(mass>(sex==='M'?115:95)?(rwt>.42?'hipertrofia concêntrica':'hipertrofia excêntrica'):(rwt>.42?'remodelamento concêntrico':'normal')):'';dirty=true;}
@@ -260,27 +260,48 @@ function physicalReport(){
 }
 
 
-// Tabela de consulta transcrita do modelo fornecido pelo usuário.
-// Mantém as faixas originais, inclusive sobreposições/lacunas, sem interferir nas medidas.
+// Faixas de consulta sem lacunas ou sobreposição; medidas da tela usam as mesmas
+// referências de rows. VD basal/médio: normalidade ASE 2015, graduação adaptada ASE 2025.
+const refNum=v=>String(v).replace('.',',');
+function increasingConsultation(r,strictNormal=false){
+  const [lo,hi,mild,moderate]=r;
+  const upper=(strictNormal?'< ':'≤ ')+refNum(hi);
+  const normal=lo==null?upper:'≥ '+refNum(lo)+' e '+upper;
+  if(r.length<4)return [normal,'','',''];
+  return [normal,(strictNormal?'≥ ':'> ')+refNum(hi)+' e ≤ '+refNum(mild),'> '+refNum(mild)+' e ≤ '+refNum(moderate),'> '+refNum(moderate)];
+}
+function decreasingConsultation(normal,mild,moderate,strictNormal=false){
+  return [
+    (strictNormal?'> ':'≥ ')+refNum(normal),
+    (strictNormal?'≤ ':'< ')+refNum(normal)+' e '+(strictNormal?'> ':'≥ ')+refNum(mild),
+    (strictNormal?'≤ ':'< ')+refNum(mild)+' e '+(strictNormal?'> ':'≥ ')+refNum(moderate),
+    (strictNormal?'≤ ':'< ')+refNum(moderate)
+  ];
+}
+function measuredConsultation(label,id){
+  const [, , ,m,f]=rows.find(r=>r[0]===id);
+  const convert=r=>id==='ef'?decreasingConsultation(r[0],41,30):increasingConsultation(r);
+  return [label,convert(m),convert(f)];
+}
 const consultationRows=[
-  ['Raiz da aorta (mm)',['28–40','','',''],['24–36','','','']],
-  ['Aorta ascendente (mm)',['22–38','','',''],['19–35','','','']],
-  ['Arco aórtico (mm)',['22–36','','','']],
-  ['AE linear (mm)',['30–40','41–46','47–52','> 52'],['27–38','39–42','43–46','> 47']],
-  ['VAE (mL/m²)',['≤ 34','35–41','42–48','> 48']],
-  ['DDVE (mm)',['42–58','59–63','64–68','> 68'],['38–52','53–56','57–61','> 61']],
-  ['IMVE (g/m²)',['49–115','116–131','132–148','> 148'],['43–95','96–108','109–121','> 121']],
-  ['FEVE (%)',['≥ 52','41–51','30–40','< 30'],['≥ 54','41–53','30–40','< 30']],
-  ['AAD (cm²)',['< 19','19–22','23–24','> 24']],
-  ['VAD (mL/m²)',['< 30','30–36','36–41','> 41']],
-  ['VD basal (mm)',['< 41','41–44','45–49','> 49']],
-  ['VD médio (mm)',['< 35','35–38','38–42','> 42']],
-  ['VSVD proximal – eixo longo (mm)',['< 33','33–35','36–39','> 39']],
-  ['VSVD proximal – eixo curto (mm)',['< 34','34–38','39–41','> 41']],
-  ['VSVD distal – eixo curto (mm)',['< 29','29–30','31–33','> 33']],
-  ['TAPSE (mm)',['> 17','≤ 17 e > 13','≤ 13 e > 10','≤ 10']],
-  ["S’ (cm/s)",['> 9,5','≤ 9,5 e > 7,2','≤ 7,2 e > 5','≤ 5']],
-  ['FAC (%)',['> 35','≤ 35 e > 29','≤ 29 e > 22','≤ 22']]
+  measuredConsultation('Raiz da aorta (mm)','ao'),
+  measuredConsultation('Aorta ascendente (mm)','asc'),
+  ['Arco aórtico (mm)',increasingConsultation([22,36])],
+  measuredConsultation('AE linear (mm)','ae'),
+  measuredConsultation('VAE (mL/m²)','vae'),
+  measuredConsultation('DDVE (mm)','dd'),
+  measuredConsultation('IMVE (g/m²)','mass'),
+  measuredConsultation('FEVE (%)','ef'),
+  ['AAD (cm²)',increasingConsultation([null,19,22,24],true)],
+  ['VAD (mL/m²)',increasingConsultation([null,30,36,41],true)],
+  measuredConsultation('VD basal (mm)','vdb'),
+  measuredConsultation('VD médio (mm)','vdm'),
+  ['VSVD proximal – eixo longo (mm)',increasingConsultation([null,33,35,39],true)],
+  ['VSVD proximal – eixo curto (mm)',increasingConsultation([null,34,38,41],true)],
+  ['VSVD distal – eixo curto (mm)',increasingConsultation([null,29,30,33],true)],
+  ['TAPSE (mm)',decreasingConsultation(17,13,10,true)],
+  ["S’ (cm/s)",decreasingConsultation(9.5,7.2,5,true)],
+  ['FAC (%)',decreasingConsultation(35,29,22,true)]
 ];
 function showMeasureReferences(sex){
   sex=sex==='F'?'F':'M';

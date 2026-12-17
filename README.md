@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.37
+# EchoLaudo Beta 0.38
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -39,3 +39,5 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Janela de formatação responsiva, com campos em duas colunas no desktop e uma no celular; restaurar somente o perfil selecionado.
 
 - Botão Referências em Medidas e função ventricular, abre tabela colorida de consulta fornecida pelo usuário, com seleção automática pelo sexo do paciente e alternância independente. Mantidas exatamente as faixas enviadas, inclusive sobreposições de VAD/VD médio e lacuna do AE feminino; nenhuma mudança aos cálculos, classificação automática ou laudo copiado/PDF.
+
+- Padronização da tabela de consulta com desigualdades explícitas em todas as faixas; AE feminino importante >46 mm e masculino >52 mm. VAD por discos: discreto ≥30 e ≤36 e moderado >36 e ≤41. VD basal e médio: normalidade ASE 2015 (25–41 e 19–35 mm), aumento graduado por cortes superiores adaptados da ASE 2025. A classificação automática do VD médio agora inclui 35 mm como normal, e os valores de referência no laudo são consistentes. As faixas da consulta para medidas disponíveis compartilham a mesma fonte de dados do formulário. Não houve mudanças de fórmulas, banco de frases ou perfis de clínica.
