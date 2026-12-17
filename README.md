@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.43
+# EchoLaudo Beta 0.44
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -51,3 +51,5 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - No formato texto simples (Hapvida e outros), a prévia usa negrito e sublinhado equivalentes ao laudo formatado, preservando a caixa alta das seções e os espaçamentos anteriores. Os botões de cópia e a seleção manual continuam exportando somente texto simples, sem HTML. A compatibilidade de caracteres da 0.40 permanece.
 
 - Estresse físico: indicação padrão “avaliação de isquemia miocárdica.”, com inicial minúscula e ponto final.
+
+- Estresse farmacológico: administração do medicamento em linha separada com prefixo -> e espaçamento antes da administração, mantendo o espaçamento da recuperação.
