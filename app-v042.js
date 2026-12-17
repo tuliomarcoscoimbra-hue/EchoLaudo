@@ -430,28 +430,47 @@ function plainReport(el){
   }
   return cleanPlainText(el.innerText);
 }
-function plainParagraphs(block){
-  return cleanPlainText([...block.querySelectorAll('p')].map(p=>{
-    const original=p.innerText.replace(/\u00a0/g,' ').trim(), first=p.firstElementChild;
-    if(!original)return '';
-    if(!first?.matches('strong,u,b'))return original;
-    const lead=first.innerText.trim();
-    // Uppercase section/phase titles, but keep pharmacological units and prose as entered.
-    if(lead===original){
-      const split=lead.indexOf(' (');
-      if(split!==-1&&/^(Repouso|Baixa Dose|Pico|Recuperação)\b/i.test(lead))return lead.slice(0,split).toUpperCase()+lead.slice(split);
-      return lead.toUpperCase();
-    }
-    if(lead==='Estimativa da FC pela idade:')return lead.toUpperCase()+original.slice(lead.length);
-    return original;
-  }).join('\n'));
+// Shared casing rules for plain-text export and styled (on-screen) preview.
+function plainParagraphPresentation(p){
+  const original=p.innerText.replace(/\u00a0/g,' ').trim(), first=p.firstElementChild;
+  if(!original)return {text:'',html:''};
+  const heading=first?.matches('strong,u,b'),lead=heading?first.innerText.trim():'';
+  const underlined=heading&&(first.matches('u')||!!first.querySelector?.('u'));
+  const bold=t=>'<strong>'+(underlined?'<u>'+esc(t)+'</u>':esc(t))+'</strong>';
+  // Keep the original section casing and never uppercase dose units.
+  if(heading&&lead===original){
+    const split=lead.indexOf(' (');
+    const text=split!==-1&&/^(Repouso|Baixa Dose|Pico|Recuperação)\b/i.test(lead)?lead.slice(0,split).toUpperCase()+lead.slice(split):lead.toUpperCase();
+    return {text,html:bold(text)};
+  }
+  if(heading&&lead==='Estimativa da FC pela idade:'){
+    const label=lead.toUpperCase(),rest=original.slice(lead.length);
+    return {text:label+rest,html:bold(label)+esc(rest)};
+  }
+  // The paragraph was built by generate() using escaped user content. Retain
+  // its inline bold/underline and BR elements (e.g. measurements or stress labels).
+  return {text:original,html:typeof p.innerHTML==='string'?p.innerHTML.trim():esc(original)};
 }
-function plainBlock(text,id){
+function plainParagraphs(block){
+  return cleanPlainText([...block.querySelectorAll('p')].map(p=>plainParagraphPresentation(p).text).join('\n'));
+}
+function styledPlainParagraphs(block){
+  return [...block.querySelectorAll('p')].map(p=>plainParagraphPresentation(p).html).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function plainBlock(text,id,html){
   const el=document.createElement('div');
   if(id)el.id=id;
   el.className='plain-report-block';
   el.textContent=compatibleReportText(text);
+  if(html!==undefined)el.innerHTML=html;
   return el;
+}
+function styledPlainMeasureGroup(text){
+  return text.split('\n').map((line,i)=>{
+    if(i===0)return '<strong>'+esc(line)+'</strong>';
+    const split=line.indexOf(': ');
+    return split===-1?esc(line):'<strong>'+esc(line.slice(0,split+1))+'</strong>'+esc(line.slice(split+1));
+  }).join('\n');
 }
 function textMeasures(table,sex){
   const groups=[];
@@ -487,14 +506,32 @@ function applyLayout(){
   }
   if(layout.format!=='text')return;
   const desc=$('description'),conc=$('conclusion');
-  const info=[['Peso',num('weight')?$('weight').value+' kg':''],['Altura',num('height')?$('height').value+' cm':''],['SC',$('bsa').value?$('bsa').value+' m²':''],['Ritmo',$('rhythm').value],['FC',num('hr')?$('hr').value+' bpm':'']]
-    .filter(([,v])=>v).map(([k,v])=>k+': '+v).join(' | ');
-  const parts=[];
-  if(layout.withTitle)parts.push(report.firstElementChild.textContent);
-  parts.push('DADOS DO EXAME:');
-  if(info)parts.push(info);
-  parts.push(...textMeasures(table,sex));
-  report.replaceChildren(plainBlock(parts.join('\n\n'),'plainHeader'),plainBlock(plainParagraphs(desc),'description'),plainBlock(plainParagraphs(conc),'conclusion'));
+  const info=[['Peso',num('weight')?$('weight').value+' kg':''],['Altura',num('height')?$('height').value+' cm':''],['SC',$('bsa').value?$('bsa').value+' m²':''],['Ritmo',$('rhythm').value],['FC',num('hr')?$('hr').value+' bpm':'']].filter(([,v])=>v);
+  const parts=[],htmlParts=[];
+  const heading=t=>'<strong><u>'+esc(t)+'</u></strong>';
+  if(layout.withTitle){const title=report.firstElementChild.textContent;parts.push(title);htmlParts.push(heading(title));}
+  parts.push('DADOS DO EXAME:');htmlParts.push(heading('DADOS DO EXAME:'));
+  if(info.length){
+    parts.push(info.map(([k,v])=>k+': '+v).join(' | '));
+    htmlParts.push(info.map(([k,v])=>'<strong>'+esc(k)+':</strong> '+esc(v)).join(' | '));
+  }
+  for(const group of textMeasures(table,sex)){parts.push(group);htmlParts.push(styledPlainMeasureGroup(group));}
+  report.replaceChildren(
+    plainBlock(parts.join('\n\n'),'plainHeader',htmlParts.join('\n\n')),
+    plainBlock(plainParagraphs(desc),'description',styledPlainParagraphs(desc)),
+    plainBlock(plainParagraphs(conc),'conclusion',styledPlainParagraphs(conc))
+  );
+}
+
+function copyPlainSelection(event){
+  if(layout.format!=='text'||!event.clipboardData)return;
+  const selection=window.getSelection();
+  if(!selection||selection.isCollapsed)return;
+  const text=compatibleReportText(String(selection));
+  if(!text)return;
+  event.clipboardData.clearData();
+  event.clipboardData.setData('text/plain',text);
+  event.preventDefault();
 }
 
 function openFontSettings(){syncLayoutControls();$('fontStatus').textContent='';$('fontSettings').showModal();}
@@ -505,5 +542,5 @@ function saveFontSettings(){
 }
 function formatClipboardFont(html){const {font,size}=copyFontSettings;if(font==='Arial'&&size===10)return html;const template=document.createElement('template');template.innerHTML=html;for(const el of template.content.querySelectorAll('*')){el.style.removeProperty('font-family');el.style.removeProperty('font-size');if(el.tagName==='FONT'){el.removeAttribute('face');el.removeAttribute('size');}}if(font!=='default'){for(const el of template.content.querySelectorAll('div,p,table,td,th,span,b,u,strong')){el.style.fontFamily=font;el.style.fontSize=size+'pt';}}return template.innerHTML;}
 
-initMeasures();initSections();document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('#measure')||['weight','height','sex'].includes(e.target.id))calc();else if(!e.target.closest('#report'))dirty=true;});$('method').addEventListener('change',()=>{for(let id of ['edv','esv','ef'])$(id).value='';calc();});$('sex').addEventListener('change',calc);$('age').addEventListener('input',()=>{syncStress();syncPhysicalHR();});$('hr').addEventListener('input',syncPhysicalHR);calc();generate();
+initMeasures();initSections();$('report').addEventListener('copy',copyPlainSelection);document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('#measure')||['weight','height','sex'].includes(e.target.id))calc();else if(!e.target.closest('#report'))dirty=true;});$('method').addEventListener('change',()=>{for(let id of ['edv','esv','ef'])$(id).value='';calc();});$('sex').addEventListener('change',calc);$('age').addEventListener('input',()=>{syncStress();syncPhysicalHR();});$('hr').addEventListener('input',syncPhysicalHR);calc();generate();
 
