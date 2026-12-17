@@ -153,7 +153,7 @@ const physicalGroups=[
   ['Mobilidade segmentar',['Físico mobilidade'],['HIPER','RB']]
 ];
 const physicalNames=new Set(physicalGroups.map(g=>g[0]));
-const physicalDefaults={protocol:'Bruce',reason:'Exaustão',indication:'Avaliação de isquemia miocárdica'};
+const physicalDefaults={protocol:'Bruce',reason:'Exaustão',indication:'avaliação de isquemia miocárdica.'};
 const pv=k=>physicalState[k]??physicalDefaults[k]??'';
 function physicalValue(k){return String(pv(k)).trim();}
 function physicalNumber(k,integer=false,allowZero=false){
