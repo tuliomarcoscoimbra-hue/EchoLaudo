@@ -40,3 +40,5 @@ BANKS['Físico conclusões']={
  EEFPP:'Ecocardiograma sob estresse físico positivo para a presença de isquemia miocárdica em parede(s) <x>.',
  EEFI:'Ecocardiograma sob estresse físico ineficaz para avaliação de isquemia miocárdica (paciente não atingiu a FC submáxima estimada).'
 };
+
+BANKS['EAO conclusões']={"EEAO1": "Ecocardiograma sob estresse pela dobutamina compatível com reserva contrátil e com estenose aórtica de grau importante.", "EEAO2": "Ecocardiograma sob estresse pela dobutamina compatível com reserva contrátil e com estenose aórtica de grau moderado.", "EEAOI": "Ecocardiograma sob estresse pela dobutamina inconclusivo para definição da gravidade anatômica da estenose aórtica devido à ausência de reserva contrátil. Nessa situação, recomenda-se a realização de tomografia cardíaca com escore de cálcio valvar aórtico."};
