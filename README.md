@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.45
+# EchoLaudo Beta 0.46
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -57,3 +57,5 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Novo ecocardiograma de estresse farmacológico para avaliação da estenose aórtica: mantém ECOTT de repouso, adiciona etapas de 5, 10 e 20 mcg/kg/min (omitíveis), diâmetro único da VSVE em cm e tempo de ejeção por etapa em ms. Calcula SV, SV/SC, AV pela continuidade, Q, delta SV, delta Q e área projetada a Q=250 mL/s. Comparação entre repouso e etapa final selecionada; limiares não arredondados. Descrição condicional segue o modelo fornecido: sem reserva (delta SV <20%), área projetada quando delta Q >=20% e medidas suficientes. A conclusão pré-preenchida EEAO1 é editável, não uma classificação automática; EEAO2 e EEAOI disponíveis junto às siglas de repouso. Referência para fórmulas: ASE/EACVI, Stress Echo in Non-Ischaemic Heart Disease, 2017, figuras 17 e 21; ASE/EACVI, Aortic Valve Stenosis Focused Update, 2017, tabela 2. Ícone de valva aórtica em eixo curto.
 
 - A descrição calculada pode ser editada, com aviso de revisão se modificada e botão para restaurar a versão automática. O tempo de ejeção e Q ficam na interface (não aparecem nas linhas de cada etapa do laudo); os deltas/área projetada entram na descrição conforme os critérios combinados.
+
+- Estresse para EAo: inclui a etapa de 15 mcg/kg/min, completando repouso, 5, 10, 15 e 20. Duração comum dos estágios selecionável (3, 4 ou 5 minutos, padrão 5), refletida na frase do protocolo com as doses não omitidas. Vmáx aórtica (m/s) e FEVE (%) opcionais em cada etapa, impressas somente quando preenchidas e válidas. Seleção da etapa final ajustada para todas as doses; cálculos, conclusões e demais modalidades preservados.
