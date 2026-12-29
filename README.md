@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.48
+# EchoLaudo Beta 0.49
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -63,3 +63,5 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Novas frases: DCA (valva aórtica) e VERCR (ventrículo esquerdo, campo variável de alteração da contratilidade). Notação da onda S′ do VD padronizada com o caractere prime U+2032 nas frases S′ e FSVD, rótulos e tabela de referência; siglas anteriores S´/S’ e apóstrofo continuam aceitas ao digitar ou buscar.
 
 - Crédito de autoria e Instagram no cabeçalho, com o mesmo texto, ícone e link do EchoCalc. Não incluído no conteúdo copiado nem no PDF.
+
+- Observações iniciais: adicionadas as siglas AFFINITI50 (Philips Affiniti 50) e HS40 (Samsung HS40), com os textos solicitados. Ritmo passa a iniciar como Regular, permanece editável e volta a Regular em Novo paciente. Nenhuma outra frase, cálculo, referência ou regra de compatibilidade foi alterada.
