@@ -1,4 +1,4 @@
-# EchoLaudo Beta 0.49
+# EchoLaudo Beta 0.50
 Estresse farmacológico: fases, doses, FC predita, descrição e conclusões.
 Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone de seringa.
 
@@ -65,3 +65,5 @@ Ajustes: espaçamento e negrito no estresse, conclusão EEDAN padrão e ícone d
 - Crédito de autoria e Instagram no cabeçalho, com o mesmo texto, ícone e link do EchoCalc. Não incluído no conteúdo copiado nem no PDF.
 
 - Observações iniciais: adicionadas as siglas AFFINITI50 (Philips Affiniti 50) e HS40 (Samsung HS40), com os textos solicitados. Ritmo passa a iniciar como Regular, permanece editável e volta a Regular em Novo paciente. Nenhuma outra frase, cálculo, referência ou regra de compatibilidade foi alterada.
+
+- Banco de Ventrículo Esquerdo atualizado de 17 para 20 frases conforme arquivo fornecido: preservadas todas as frases anteriores, VERCR inclusive; VEHCS/VEHXS passam a descrever função preservada apesar de alteração segmentar, e VEHCR/VEHXR recebem os textos anteriores de função diminuída. CMHA adicionada. SIG=, SIMP=, TEICH= e VISUAL= continuam aceitos com ou sem =. Acrescentado ponto final em VEHXS. Labels específicos de preenchimento atualizados. AFFINITI70 incluída em Observações iniciais junto às demais frases de equipamento, sem preenchimento automático.
